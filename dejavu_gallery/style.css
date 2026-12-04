@@ -538,6 +538,12 @@ a:focus-visible, .btn:focus-visible {
   outline-offset: 2px;
 }
 
+.footer-credit {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
 /* ============================================================
    V3.0：真图 + 灯箱
    ============================================================ */

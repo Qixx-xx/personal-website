@@ -2046,3 +2046,20 @@ h1, h2, h3, h4 { font-family: var(--font-display); color: var(--parchment); marg
   .bgm.is-playing .bgm-disc,
   .bgm.is-blocked .bgm-toggle { animation: none; }
 }
+
+.bgm-credit {
+  font-size: 0.62rem;
+  line-height: 1;
+  color: #141414;
+  text-decoration: none;
+  border: 2px solid #141414;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bgm-credit:hover { background: #19a8cf; color: #fffaf0; }
+.bgm-credit:focus-visible { outline: 3px solid #19a8cf; outline-offset: 2px; }

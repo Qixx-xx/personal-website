@@ -90,7 +90,7 @@ var SECTIONS = [
     id: 'projection', nav: 'Wall', title: 'Projection Wall',
     subtitle: '你在这里看到了什么？', variant: 'wall',
     manifesto: '这个画廊关于我，也可能关于你。\n人在别人身上看到的，都是自己的投射。\n所以，你在这里看到了什么？',
-    note: '留言占位 · 暂未开放，先留一面空墙。'
+    guestbook: true
   }
 ];
 
@@ -191,6 +191,76 @@ var SECTIONS = [
     return box;
   }
 
+  /* 留言箱：表单 → GitHub Issue（与反馈同一个仓库） */
+  function buildGuestbook() {
+    var box = el('div', 'guestbook');
+    box.appendChild(
+      el('p', 'guestbook-intro', '留一句就行。提交后会跳到 GitHub，确认后才算发出——和站内反馈是同一个仓库。')
+    );
+
+    var form = el('form', 'guestbook-form');
+    form.setAttribute('novalidate', 'novalidate');
+
+    var nameWrap = el('label', 'gb-field');
+    nameWrap.appendChild(el('span', null, '昵称'));
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.name = 'name';
+    nameInput.maxLength = 20;
+    nameInput.placeholder = '可留空';
+    nameWrap.appendChild(nameInput);
+
+    var msgWrap = el('label', 'gb-field gb-field--msg');
+    msgWrap.appendChild(el('span', null, '留言'));
+    var msgInput = document.createElement('textarea');
+    msgInput.name = 'message';
+    msgInput.rows = 3;
+    msgInput.maxLength = 300;
+    msgInput.placeholder = '一句话也行，吐槽也行。';
+    msgWrap.appendChild(msgInput);
+
+    var actions = el('div', 'gb-actions');
+    var submit = el('button', 'gb-submit', '贴到墙上');
+    submit.type = 'submit';
+    var view = document.createElement('a');
+    view.className = 'gb-view';
+    view.href = 'https://github.com/Qixx-xx/feedback/issues';
+    view.target = '_blank';
+    view.rel = 'noopener';
+    view.textContent = '看看别人留了什么 →';
+    actions.appendChild(submit);
+    actions.appendChild(view);
+
+    var status = el('p', 'gb-status');
+    status.setAttribute('role', 'status');
+
+    form.appendChild(nameWrap);
+    form.appendChild(msgWrap);
+    form.appendChild(actions);
+    form.appendChild(status);
+    box.appendChild(form);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = msgInput.value.trim();
+      if (text.length < 2) {
+        status.textContent = '至少写两个字吧。';
+        return;
+      }
+      var who = nameInput.value.trim() || '匿名';
+      var url =
+        'https://github.com/Qixx-xx/feedback/issues/new?title=' +
+        encodeURIComponent('[留言] ' + who) +
+        '&body=' +
+        encodeURIComponent(text + '\n\n---\n来自 Deja Vu Gallery 的留言箱');
+      window.open(url, '_blank', 'noopener');
+      status.textContent = '已打开 GitHub，确认提交后留言就上墙了。';
+      msgInput.value = '';
+    });
+
+    return box;
+  }
+
   function buildSection(s) {
     var sec = el('section', 'section' + (s.variant ? ' ' + s.variant : ''));
     sec.id = s.id;
@@ -229,6 +299,10 @@ var SECTIONS = [
       var note = el('div', 'wall-note');
       note.appendChild(el('p', null, s.note));
       sec.appendChild(note);
+    }
+
+    if (s.guestbook) {
+      sec.appendChild(buildGuestbook());
     }
 
     return sec;

@@ -53,7 +53,7 @@ var SECTIONS = [
     id: 'birds', nav: 'Birds', title: 'Birdwatching',
     subtitle: '菜菜的观鸟佬',
     cards: [
-      { title: '身份', desc: '观鸟佬（但是菜菜的）。', tags: ['观鸟', '菜菜的', '自然'], image: IMG, caption: '观鸟 · 松枝上的小家伙' },
+      { title: '身份', desc: '观鸟佬（但是菜菜的）。', tags: ['观鸟', '菜菜的', '自然'], image: IMG, caption: '暗绿绣眼鸟 Zosterops simplex · 摄于广东惠州' },
       { title: '与创作关联', desc: '鸟的形态、颜色、行为，可能变成画作或故事。', tags: ['绘画', '写作', '自然'] }
     ]
   },
@@ -61,7 +61,7 @@ var SECTIONS = [
     id: 'art-writing', nav: 'Art', title: 'Art & Writing',
     subtitle: '创造另一个世界',
     cards: [
-      { title: '绘画', desc: '素描、水彩、板绘、漫画、抽象，都可能是方向。情绪出口，也是技能修炼。', tags: ['绘画', '素描', '水彩', '板绘'], image: 'assets/sketch.jpg', caption: '素描习作 · 铅笔' },
+      { title: '绘画', desc: '素描、水彩、板绘、漫画、抽象，都可能是方向。这张是原创角色：情绪出口，也是技能修炼。', tags: ['绘画', '素描', '原创角色', '板绘'], image: 'assets/sketch.jpg', caption: '原创角色 · 铅笔' },
       { title: '写小说', desc: '悬疑推理、高概念科幻、哲学散文。偏设定驱动、烧脑反转。', tags: ['小说', '悬疑', '科幻', '哲学'] },
       { title: '图文结合', desc: '想试图文小说或互动叙事，和网页游戏 / ARG 打通。', tags: ['图文小说', '互动叙事', 'ARG'] }
     ]

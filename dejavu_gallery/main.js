@@ -334,3 +334,71 @@ var SECTIONS = [
     });
   })();
 })();
+
+/* ===========================================================
+   Hero 眼睛：瞳孔跟随鼠标
+   - 只移动 .eye-look 分组，clipPath 保证不越出眼眶
+   - rAF + 缓动，避免直接跟手造成的抖动
+   - 减少动效 / 触屏设备：保持静止
+   =========================================================== */
+(function () {
+  var eye = document.querySelector('.hero-eye');
+  if (!eye) return;
+
+  var svg = eye.querySelector('svg');
+  var look = eye.querySelector('.eye-look');
+  if (!svg || !look) return;
+
+  var reduce =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  var MAX_X = 9;    // 瞳孔左右最大位移（viewBox 单位）
+  var MAX_Y = 4.5;  // 上下小幅，避免露出眼白缝隙
+  var target = { x: 0, y: 0 };
+  var current = { x: 0, y: 0 };
+  var raf = null;
+
+  function tick() {
+    current.x += (target.x - current.x) * 0.14;
+    current.y += (target.y - current.y) * 0.14;
+    look.setAttribute(
+      'transform',
+      'translate(' + current.x.toFixed(2) + ' ' + current.y.toFixed(2) + ')'
+    );
+    if (Math.abs(target.x - current.x) > 0.03 || Math.abs(target.y - current.y) > 0.03) {
+      raf = window.requestAnimationFrame(tick);
+    } else {
+      raf = null;
+    }
+  }
+
+  function start() {
+    if (!raf) raf = window.requestAnimationFrame(tick);
+  }
+
+  function onMove(e) {
+    var r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    var cx = r.left + r.width * (59 / 118);
+    var cy = r.top + r.height * (39 / 78);
+
+    // 朝鼠标方向看：方向决定角度，距离只决定偏转幅度（320px 后饱和）
+    var dx = e.clientX - cx;
+    var dy = e.clientY - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var k = Math.min(1, dist / 320);
+
+    target.x = (dx / dist) * k * MAX_X;
+    target.y = (dy / dist) * k * MAX_Y;
+    start();
+  }
+
+  window.addEventListener('mousemove', onMove, { passive: true });
+
+  document.addEventListener('mouseleave', function () {
+    target.x = 0;
+    target.y = 0;
+    start();
+  });
+})();

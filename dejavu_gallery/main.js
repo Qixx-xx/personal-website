@@ -126,6 +126,9 @@ var SECTIONS = [
     if (card.image) {
       var media = el('div', 'gcard-media has-image');
       media.appendChild(buildMedia(card.image, card.title, card.caption || card.title));
+      if (card.caption) {
+        media.appendChild(el('p', 'media-caption', card.caption));
+      }
       art.appendChild(media);
     }
 

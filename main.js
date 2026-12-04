@@ -500,21 +500,30 @@
   });
 
   // 自动播放：先试一次；被拦就等用户第一次交互
-  function autoplay() {
+    function autoplay() {
     if (!userPaused && audio.paused) play();
   }
 
-  if (document.readyState === "complete") autoplay();
-  else window.addEventListener("load", autoplay);
+  // 先试一次，再在几个时机补试；不依赖单一事件
+  autoplay();
+  document.addEventListener('DOMContentLoaded', autoplay);
+  window.addEventListener('load', autoplay);
+  window.addEventListener('pageshow', autoplay);
+  window.setTimeout(autoplay, 1200);
+
+  var GESTURES = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
 
   function onFirstGesture(e) {
-    if (root.contains(e.target)) return; // 播放器自己的点击交给按钮处理
+    var t = e && e.target;
+    if (t && t.nodeType === 1 && root.contains(t)) return; // 播放器自身的点击交给按钮
     if (userPaused) return;
     autoplay();
-    document.removeEventListener("pointerdown", onFirstGesture);
-    document.removeEventListener("keydown", onFirstGesture);
+    GESTURES.forEach(function (ev) {
+      document.removeEventListener(ev, onFirstGesture, true);
+    });
   }
 
-  document.addEventListener("pointerdown", onFirstGesture);
-  document.addEventListener("keydown", onFirstGesture);
+  GESTURES.forEach(function (ev) {
+    document.addEventListener(ev, onFirstGesture, true);
+  });
 })();

@@ -16,19 +16,19 @@
      image          图片路径（省略则不显示；仅保留空帧占位）
    =========================================================== */
 
-var IMG = 'assets/placeholder.png';
+var IMG = 'assets/bird.jpg';
 
 var SECTIONS = [
   {
     id: 'music', nav: 'Music', title: 'Music',
     subtitle: '音乐可以当饭吃（真的）',
     manifesto: '能听歌的话我会原谅世界。口味：酸放克 / 爵士 / 迷摇 / Queen 粉。',
-    /* 2×2 四张专辑封面：只留空帧 + 专辑名，不生成具体封面图案 */
+    /* 2×2 四张专辑封面 */
     albums: [
-      { title: 'Lazy Racer', sub: '1979 · 英国 · AOR / 爵士放克' },
-      { title: 'Morphine', sub: '低音贝斯 · 萨克斯 · 深夜酒吧' },
-      { title: '磊落', sub: '一个会记住的名字' },
-      { title: 'Queen', sub: '摇滚的底色' }
+      { title: 'Lazy Racer', sub: '1979 · 英国 · AOR / 爵士放克', cover: 'assets/cover-lazy-racer.jpg' },
+      { title: 'Morphine', sub: '低音贝斯 · 萨克斯 · 深夜酒吧', cover: 'assets/cover-morphine.jpg' },
+      { title: '磊落', sub: '当我们第一次仰望星空', cover: 'assets/cover-leilei.jpg' },
+      { title: 'Queen', sub: '摇滚的底色', cover: 'assets/cover-queen.jpg' }
     ],
     /* 人生曲目：纯文本 + 标签 */
     lifeTracks: {
@@ -61,7 +61,7 @@ var SECTIONS = [
     id: 'art-writing', nav: 'Art', title: 'Art & Writing',
     subtitle: '创造另一个世界',
     cards: [
-      { title: '绘画', desc: '素描、水彩、板绘、漫画、抽象，都可能是方向。情绪出口，也是技能修炼。', tags: ['绘画', '素描', '水彩', '板绘'], image: IMG },
+      { title: '绘画', desc: '素描、水彩、板绘、漫画、抽象，都可能是方向。情绪出口，也是技能修炼。', tags: ['绘画', '素描', '水彩', '板绘'], image: 'assets/sketch.jpg' },
       { title: '写小说', desc: '悬疑推理、高概念科幻、哲学散文。偏设定驱动、烧脑反转。', tags: ['小说', '悬疑', '科幻', '哲学'] },
       { title: '图文结合', desc: '想试图文小说或互动叙事，和网页游戏 / ARG 打通。', tags: ['图文小说', '互动叙事', 'ARG'] }
     ]
@@ -103,12 +103,30 @@ var SECTIONS = [
     return node;
   }
 
+  /* 可点开的图片：统一走灯箱 */
+  function buildMedia(src, alt, caption) {
+    var btn = el('button', 'media-open');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', '查看大图：' + (caption || alt));
+
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = alt || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.className = 'js-lightbox';
+    img.setAttribute('data-caption', caption || alt || '');
+    btn.appendChild(img);
+    return btn;
+  }
+
   function buildCard(card) {
     var art = el('article', 'gcard' + (card.kind ? ' ' + card.kind : ''));
 
     if (card.image) {
-      /* 图片填充区保留：渲染为空帧占位，不放真实图片 */
-      art.appendChild(el('div', 'gcard-media'));
+      var media = el('div', 'gcard-media has-image');
+      media.appendChild(buildMedia(card.image, card.title, card.title));
+      art.appendChild(media);
     }
 
     var body = el('div', 'gcard-body');
@@ -128,12 +146,17 @@ var SECTIONS = [
     return art;
   }
 
-  /* 专辑封面卡：空帧 + 专辑名（不生成具体图案） */
+  /* 专辑封面卡：有封面图就用图，没图退回空帧 + 专辑名 */
   function buildAlbum(album) {
     var fig = el('figure', 'album-card');
 
     var cover = el('div', 'album-cover');
-    cover.appendChild(el('span', 'album-cover-name', album.title));
+    if (album.cover) {
+      cover.className += ' has-cover';
+      cover.appendChild(buildMedia(album.cover, album.title + ' 专辑封面', album.title + ' · ' + (album.sub || '')));
+    } else {
+      cover.appendChild(el('span', 'album-cover-name', album.title));
+    }
     fig.appendChild(cover);
 
     var cap = el('figcaption', 'album-caption');
@@ -240,4 +263,71 @@ var SECTIONS = [
     window.scrollTo({ top: top, behavior: 'smooth' });
     if (history.pushState) history.pushState(null, '', '#' + id);
   });
+
+  /* ================= 灯箱 ================= */
+  (function initLightbox() {
+    var box = document.getElementById('lightbox');
+    if (!box) return;
+
+    var imgEl = box.querySelector('.lb-img');
+    var capEl = box.querySelector('.lb-caption');
+    var items = [];
+    var idx = 0;
+    var lastFocus = null;
+
+    function collect() {
+      items = Array.prototype.slice.call(document.querySelectorAll('img.js-lightbox'));
+    }
+
+    function render() {
+      var im = items[idx];
+      if (!im) return;
+      imgEl.src = im.getAttribute('src');
+      imgEl.alt = im.getAttribute('alt') || '';
+      capEl.textContent = im.getAttribute('data-caption') || '';
+      box.querySelector('.lb-counter').textContent = (idx + 1) + ' / ' + items.length;
+    }
+
+    function open(im) {
+      collect();
+      idx = Math.max(0, items.indexOf(im));
+      lastFocus = im;
+      render();
+      box.hidden = false;
+      document.body.style.overflow = 'hidden';
+      box.querySelector('.lb-close').focus();
+    }
+
+    function close() {
+      box.hidden = true;
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function step(dir) {
+      if (!items.length) return;
+      idx = (idx + dir + items.length) % items.length;
+      render();
+    }
+
+    document.addEventListener('click', function (e) {
+      var im = e.target.closest ? e.target.closest('img.js-lightbox') : null;
+      if (im) open(im);
+    });
+
+    box.querySelector('.lb-close').addEventListener('click', close);
+    box.querySelector('.lb-prev').addEventListener('click', function () { step(-1); });
+    box.querySelector('.lb-next').addEventListener('click', function () { step(1); });
+
+    box.addEventListener('click', function (e) {
+      if (e.target === box) close();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+    });
+  })();
 })();

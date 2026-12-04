@@ -354,7 +354,8 @@ var SECTIONS = [
   if (reduce) return;
 
   var MAX_X = 9;    // 瞳孔左右最大位移（viewBox 单位）
-  var MAX_Y = 4.5;  // 上下小幅，避免露出眼白缝隙
+  // 竖直方向锁死：虹膜直径 48 已接近眼眶高度 45，上下移动会露出眼白、
+  // 看起来像“眼睛掉出来”。只保留水平跟随，视觉上更稳。
   var target = { x: 0, y: 0 };
   var current = { x: 0, y: 0 };
   var raf = null;
@@ -381,16 +382,14 @@ var SECTIONS = [
     var r = svg.getBoundingClientRect();
     if (!r.width) return;
     var cx = r.left + r.width * (59 / 118);
-    var cy = r.top + r.height * (39 / 78);
 
-    // 朝鼠标方向看：方向决定角度，距离只决定偏转幅度（320px 后饱和）
+    // 朝鼠标方向看，但只取水平分量：方向决定左右，距离决定幅度（320px 饱和）
     var dx = e.clientX - cx;
-    var dy = e.clientY - cy;
-    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var dist = Math.abs(dx) || 1;
     var k = Math.min(1, dist / 320);
 
-    target.x = (dx / dist) * k * MAX_X;
-    target.y = (dy / dist) * k * MAX_Y;
+    target.x = (dx < 0 ? -1 : 1) * k * MAX_X;
+    target.y = 0;
     start();
   }
 

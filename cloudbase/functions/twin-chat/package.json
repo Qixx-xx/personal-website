@@ -1,0 +1,10 @@
+{
+  "name": "twin-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "个人主页 AI 分身代理：CORS / 限流 / 关键词闸门 / 模型调用",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  }
+}

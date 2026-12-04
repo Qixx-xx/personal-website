@@ -302,22 +302,34 @@
         <h2 class="section-title"><span class="mask"><span class="mask-inner" data-reveal>AI 数字分身</span></span></h2>
         <div class="section-rule" data-reveal aria-hidden="true"></div>
 
-        <div class="chat-shell" role="presentation">
+        <div class="chat-shell" role="region" aria-label="AI 数字分身对话">
           <div class="chat-window glass-panel" data-reveal style="--stagger: 0">
-            <div class="bubble bot">
-              <svg class="bot-avatar" aria-hidden="true"><use href="#i-fish"/></svg>
-              <p>你好，我是 SHAAARK 的 AI 分身</p>
+            <div class="chat-log" id="twin-log" aria-live="polite" aria-relevant="additions">
+              <div class="bubble bot">
+                <svg class="bot-avatar" aria-hidden="true"><use href="#i-fish"/></svg>
+                <p>你好，我是 SHAAARK 的 AI 分身。项目、技能、这个主页，都可以问我。</p>
+              </div>
             </div>
-            <div class="bubble bot">
-              <svg class="bot-avatar" aria-hidden="true"><use href="#i-fish"/></svg>
-              <p>我还在开发中，暂时不能回复你</p>
+
+            <div class="chat-chips" id="twin-chips">
+              <button type="button" class="chat-chip" data-q="宿舍状态栏用了什么技术？">宿舍状态栏怎么做的？</button>
+              <button type="button" class="chat-chip" data-q="这个项目最难的地方是什么？">最难的地方是什么？</button>
+              <button type="button" class="chat-chip" data-q="你为什么要做个人主页？">为什么做这个主页？</button>
             </div>
-            <div class="bubble bot">
-              <svg class="bot-avatar" aria-hidden="true"><use href="#i-fish"/></svg>
-              <p>未来你可以在这里问我关于项目的问题</p>
-            </div>
+
+            <form class="chat-form" id="twin-form" autocomplete="off">
+              <label class="visually-hidden" for="twin-input">输入你的问题</label>
+              <input
+                id="twin-input"
+                class="chat-input"
+                type="text"
+                maxlength="300"
+                placeholder="问我点什么……"
+                aria-describedby="twin-hint">
+              <button class="chat-send" type="submit" id="twin-send">发送</button>
+            </form>
+            <p class="chat-note" id="twin-hint">AI 生成，可能有误；想直接找她，去下方 Contact 区。</p>
           </div>
-          <p class="chat-footer" data-reveal style="--stagger: 1">AI 分身正在开发中，敬请期待</p>
         </div>
       </div>
     </section>

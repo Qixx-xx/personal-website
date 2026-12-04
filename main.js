@@ -221,3 +221,173 @@
     form.querySelector('textarea[name="content"]').value = "";
   });
 })();
+
+/* ============================================================
+   [V4.0] AI 数字分身：真对话
+   - 端点：腾讯云开发 HTTP 云函数 twin-chat
+   - 只带最近 6 轮上下文；失败有兜底；打字机效果；支持减少动效
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var API_URL =
+    "https://cloud1-d6gwdkuzd642c0848-1471058558.ap-shanghai.app.tcloudbase.com/twin-chat";
+
+  var form = document.getElementById("twin-form");
+  var input = document.getElementById("twin-input");
+  var sendBtn = document.getElementById("twin-send");
+  var log = document.getElementById("twin-log");
+  var chips = document.getElementById("twin-chips");
+  if (!form || !input || !sendBtn || !log) return;
+
+  var history = []; // [{role:'user'|'assistant', content}]
+  var busy = false;
+  var reduceMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function scrollLog() {
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function makeBubble(role) {
+    var bubble = document.createElement("div");
+    bubble.className = "bubble " + (role === "user" ? "user" : "bot");
+    if (role !== "user") {
+      var avatar = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      avatar.setAttribute("class", "bot-avatar");
+      avatar.setAttribute("aria-hidden", "true");
+      var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", "#i-fish");
+      avatar.appendChild(use);
+      bubble.appendChild(avatar);
+    }
+    var p = document.createElement("p");
+    bubble.appendChild(p);
+    log.appendChild(bubble);
+    scrollLog();
+    return p;
+  }
+
+  function appendText(role, text) {
+    var p = makeBubble(role);
+    p.textContent = text;
+    scrollLog();
+    return p;
+  }
+
+  function appendTyping() {
+    var p = makeBubble("bot");
+    var dots = document.createElement("span");
+    dots.className = "typing";
+    dots.setAttribute("aria-label", "正在输入");
+    for (var i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
+    p.appendChild(dots);
+    return p;
+  }
+
+  function typeOut(p, text, done) {
+    if (reduceMotion || text.length > 220) {
+      p.textContent = text;
+      scrollLog();
+      if (done) done();
+      return;
+    }
+    var i = 0;
+    var step = Math.max(1, Math.round(text.length / 50));
+    var timer = window.setInterval(function () {
+      i += step;
+      p.textContent = text.slice(0, i);
+      scrollLog();
+      if (i >= text.length) {
+        window.clearInterval(timer);
+        p.textContent = text;
+        scrollLog();
+        if (done) done();
+      }
+    }, 24);
+  }
+
+  // 模型偶尔会吐 Markdown 记号，气泡里不需要
+  function plain(text) {
+    return String(text || "")
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .replace(/^[-*]\s+/gm, "· ")
+      .replace(/^#{1,6}\s*/gm, "")
+      .trim();
+  }
+
+  function setBusy(state) {
+    busy = state;
+    input.disabled = state;
+    sendBtn.disabled = state;
+    sendBtn.textContent = state ? "…" : "发送";
+    form.setAttribute("aria-busy", state ? "true" : "false");
+  }
+
+  function fail(p, text) {
+    p.textContent = text;
+    scrollLog();
+  }
+
+  function send(text) {
+    var question = String(text || "").trim();
+    if (!question || busy) return;
+
+    setBusy(true);
+    input.value = "";
+    appendText("user", question);
+    history.push({ role: "user", content: question });
+    if (history.length > 12) history = history.slice(-12);
+
+    var p = appendTyping();
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, 32000);
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        return res.json().catch(function () {
+          return {};
+        });
+      })
+      .then(function (data) {
+        window.clearTimeout(timer);
+        var reply = plain(data && data.reply ? data.reply : "");
+        if (!reply) throw new Error("empty");
+        history.push({ role: "assistant", content: reply });
+        typeOut(p, reply, function () {
+          setBusy(false);
+          input.focus();
+        });
+      })
+      .catch(function (err) {
+        window.clearTimeout(timer);
+        var msg =
+          err && err.name === "AbortError"
+            ? "这次想太久了，换个问法再试试？"
+            : "网络好像断了。再试一次，或者直接发邮件给她：JessiQ1019@outlook.com。";
+        fail(p, msg);
+        setBusy(false);
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    send(input.value);
+  });
+
+  if (chips) {
+    chips.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest(".chat-chip") : null;
+      if (!btn || busy) return;
+      send(btn.getAttribute("data-q") || btn.textContent);
+    });
+  }
+})();

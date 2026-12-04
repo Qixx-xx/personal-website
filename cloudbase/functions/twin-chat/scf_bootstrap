@@ -1,0 +1,4 @@
+#!/bin/bash
+# HTTP 云函数启动脚本：平台按此文件拉起 Web 服务
+# 要求：服务监听 0.0.0.0:9000（见 index.js 末尾）
+exec node index.js

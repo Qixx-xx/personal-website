@@ -758,3 +758,140 @@ a:focus-visible, .btn:focus-visible {
   .lb-next { right: -8px; }
 }
 
+/* ============================================================
+   BGM 控制器（固定右侧 · 竖排 · 美漫贴纸风）
+   ============================================================ */
+.bgm {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  z-index: 90;
+  transform: translateY(-50%) rotate(-1.5deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 58px;
+  padding: 12px 8px;
+  background: #f6eed8;
+  border: 3px solid #141414;
+  border-radius: 3px;
+  box-shadow: 5px 5px 0 #141414;
+  font-family: var(--font-display, inherit);
+}
+
+.bgm-title {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 108px;
+  overflow: hidden;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  color: #141414;
+}
+
+.bgm-disc {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #141414;
+  background:
+    radial-gradient(circle, #f6eed8 0 2px, #19a8cf 2px 4px, #141414 4px 6px, #2b2b2b 6px 100%);
+}
+
+.bgm.is-playing .bgm-disc {
+  animation: bgm-spin 3.2s linear infinite;
+}
+
+@keyframes bgm-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bgm-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #141414;
+  background: #ffcf00;
+  color: #141414;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #141414;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.bgm-toggle:hover { background: #ffd83d; transform: translate(-1px, -1px); }
+.bgm-toggle:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #141414; }
+
+.bgm-toggle:focus-visible,
+.bgm-track:focus-visible {
+  outline: 3px solid #19a8cf;
+  outline-offset: 2px;
+}
+
+.bgm-track {
+  position: relative;
+  width: 10px;
+  height: 104px;
+  border: 2px solid #141414;
+  background: #fffaf0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.bgm-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background: #19a8cf;
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.5) 0.7px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.bgm-time {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: #141414;
+}
+
+.bgm-hint {
+  display: none;
+  font-size: 0.6rem;
+  color: #141414;
+  background: #ffcf00;
+  border: 2px solid #141414;
+  padding: 1px 4px;
+}
+
+.bgm.is-blocked .bgm-hint { display: block; }
+
+.bgm.is-blocked .bgm-toggle {
+  animation: bgm-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bgm-pulse {
+  0%, 100% { box-shadow: 3px 3px 0 #141414, 0 0 0 0 rgba(255, 207, 0, 0.7); }
+  50% { box-shadow: 3px 3px 0 #141414, 0 0 0 10px rgba(255, 207, 0, 0); }
+}
+
+@media (max-width: 640px) {
+  .bgm {
+    right: 10px;
+    width: 50px;
+    padding: 9px 6px;
+    gap: 7px;
+  }
+  .bgm-title { display: none; }
+  .bgm-track { height: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgm.is-playing .bgm-disc,
+  .bgm.is-blocked .bgm-toggle { animation: none; }
+}
+

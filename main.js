@@ -391,3 +391,130 @@
     });
   }
 })();
+
+/* ============================================================
+   背景音乐控制器
+   - 浏览器普遍禁止「有声音的自动播放」：先尝试，被拒则显示「点我」，
+     并在用户首次交互时补播（点击播放器本身除外，避免刚播就被暂停）
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var root = document.getElementById("bgm");
+  if (!root) return;
+
+  var audio = root.querySelector("audio");
+  var btn = root.querySelector(".bgm-toggle");
+  var track = root.querySelector(".bgm-track");
+  var fill = root.querySelector(".bgm-fill");
+  var timeEl = root.querySelector(".bgm-time");
+  if (!audio || !btn || !track || !fill) return;
+
+  var userPaused = false;
+  var dragging = false;
+  audio.volume = 0.55;
+
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function sync() {
+    var pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+    fill.style.height = pct + "%";
+    track.setAttribute("aria-valuenow", String(Math.round(pct)));
+    timeEl.textContent = fmt(audio.currentTime);
+  }
+
+  function setPlaying(playing) {
+    root.classList.toggle("is-playing", playing);
+    btn.textContent = playing ? "❚❚" : "▶";
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+    btn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
+  }
+
+  function play() {
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        root.classList.add("is-blocked");
+        setPlaying(false);
+      });
+    }
+  }
+
+  btn.addEventListener("click", function () {
+    userPaused = false;
+    if (audio.paused) {
+      root.classList.remove("is-blocked");
+      play();
+    } else {
+      userPaused = true;
+      audio.pause();
+    }
+  });
+
+  audio.addEventListener("play", function () {
+    setPlaying(true);
+    root.classList.remove("is-blocked");
+  });
+  audio.addEventListener("pause", function () {
+    setPlaying(false);
+  });
+  audio.addEventListener("timeupdate", sync);
+  audio.addEventListener("loadedmetadata", sync);
+  audio.addEventListener("error", function () {
+    root.classList.add("is-blocked");
+  });
+
+  function seekAt(clientY) {
+    var r = track.getBoundingClientRect();
+    if (!r.height) return;
+    var ratio = 1 - (clientY - r.top) / r.height;
+    ratio = Math.max(0, Math.min(1, ratio));
+    if (audio.duration) audio.currentTime = ratio * audio.duration;
+    sync();
+  }
+
+  track.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+    seekAt(e.clientY);
+  });
+  track.addEventListener("pointermove", function (e) {
+    if (dragging) seekAt(e.clientY);
+  });
+  track.addEventListener("pointerup", function () {
+    dragging = false;
+  });
+  track.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+      audio.currentTime = Math.max(0, audio.currentTime - 5);
+      e.preventDefault();
+    } else if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+      audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+      e.preventDefault();
+    }
+  });
+
+  // 自动播放：先试一次；被拦就等用户第一次交互
+  function autoplay() {
+    if (!userPaused && audio.paused) play();
+  }
+
+  if (document.readyState === "complete") autoplay();
+  else window.addEventListener("load", autoplay);
+
+  function onFirstGesture(e) {
+    if (root.contains(e.target)) return; // 播放器自己的点击交给按钮处理
+    if (userPaused) return;
+    autoplay();
+    document.removeEventListener("pointerdown", onFirstGesture);
+    document.removeEventListener("keydown", onFirstGesture);
+  }
+
+  document.addEventListener("pointerdown", onFirstGesture);
+  document.addEventListener("keydown", onFirstGesture);
+})();

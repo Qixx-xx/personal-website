@@ -691,24 +691,45 @@ h1, h2, h3, h4 { font-family: var(--font-display); color: var(--parchment); marg
   font-style: italic;
 }
 
-.gallery-entry a {
-  position: relative;
+.gallery-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
   font-family: var(--font-display);
-  font-size: 1.1rem;
-  color: var(--parchment);
+  font-size: 1.02rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.05);
+  transition:
+    background 400ms var(--ease, ease),
+    border-color 400ms var(--ease, ease),
+    color 400ms var(--ease, ease);
 }
 
-.gallery-entry a::after {
-  content: "→";
-  margin-left: 10px;
-  color: var(--gold);
-  transition: margin-left 500ms var(--ease);
+.gallery-btn-arrow {
+  font-style: normal;
+  transition: transform 400ms var(--ease, ease);
 }
-.gallery-entry a:hover::after { margin-left: 16px; }
+
+.gallery-btn:hover,
+.gallery-btn:focus-visible {
+  color: #1a1410;
+  background: var(--gold);
+  border-color: var(--gold);
+  outline: none;
+}
+
+.gallery-btn:hover .gallery-btn-arrow,
+.gallery-btn:focus-visible .gallery-btn-arrow {
+  transform: translateX(4px);
+}
 
 .gallery-entry-hint {
   display: block;
-  margin-top: 6px;
+  margin-top: 10px;
   font-size: 0.85rem;
   color: var(--parchment-faint);
 }

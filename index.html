@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=4.5">
+  <link rel="stylesheet" href="style.css?v=4.6">
 
   <!-- [修复2] 无 JS 兜底：入场态默认隐藏，无脚本时强制全部可见（信息零丢失） -->
   <noscript>
@@ -171,10 +171,13 @@
           </ul>
         </div>
 
-        <p class="gallery-entry" data-reveal>
-          <a href="dejavu_gallery/gallery.html">about me_dejavuGallery</a>
-          <span class="gallery-entry-hint">代码之外的碎片，随便看看。</span>
-        </p>
+        <div class="gallery-entry" data-reveal>
+          <a class="gallery-btn" href="dejavu_gallery/gallery.html">
+            进入 Deja Vu Gallery
+            <span class="gallery-btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="gallery-entry-hint">代码之外的碎片：画、鸟、唱片，随便看看。</span>
+        </div>
       </div>
     </section>
 
@@ -503,6 +506,6 @@
     <audio src="assets/bgm-home.mp3" loop preload="none"></audio>
   </div>
 
-  <script src="main.js?v=4.5"></script>
+  <script src="main.js?v=4.6"></script>
 </body>
 </html>
